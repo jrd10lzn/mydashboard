@@ -1,0 +1,272 @@
+[
+    {
+        "id": 1,
+        "nombre": "Carlos García Martínez",
+        "rol": "Director General",
+        "email": "carlos.garcia@empresa.com",
+        "telefono": "+34 600 100 001",
+        "nivel": 1,
+        "jefeId": null
+    },
+    {
+        "id": 2,
+        "nombre": "María López Fernández",
+        "rol": "Vicepresidenta de Operaciones",
+        "email": "maria.lopez@empresa.com",
+        "telefono": "+34 600 100 002",
+        "nivel": 2,
+        "jefeId": 1
+    },
+    {
+        "id": 3,
+        "nombre": "Roberto Sánchez Torres",
+        "rol": "Vicepresidente de Tecnología",
+        "email": "roberto.sanchez@empresa.com",
+        "telefono": "+34 600 100 003",
+        "nivel": 2,
+        "jefeId": 1
+    },
+    {
+        "id": 4,
+        "nombre": "Laura Pérez Ruiz",
+        "rol": "Coordinadora de Producción",
+        "email": "laura.perez@empresa.com",
+        "telefono": "+34 600 100 004",
+        "nivel": 3,
+        "jefeId": 2
+    },
+    {
+        "id": 5,
+        "nombre": "Antonio González Morales",
+        "rol": "Coordinador de Logística",
+        "email": "antonio.gonzalez@empresa.com",
+        "telefono": "+34 600 100 005",
+        "nivel": 3,
+        "jefeId": 2
+    },
+    {
+        "id": 6,
+        "nombre": "Carmen Díaz Castillo",
+        "rol": "Coordinadora de Calidad",
+        "email": "carmen.diaz@empresa.com",
+        "telefono": "+34 600 100 006",
+        "nivel": 3,
+        "jefeId": 2
+    },
+    {
+        "id": 7,
+        "nombre": "Francisco Romero Navarro",
+        "rol": "Coordinador de Mantenimiento",
+        "email": "francisco.romero@empresa.com",
+        "telefono": "+34 600 100 007",
+        "nivel": 3,
+        "jefeId": 2
+    },
+    {
+        "id": 8,
+        "nombre": "Isabel Moreno Serrano",
+        "rol": "Coordinadora de Recursos Humanos",
+        "email": "isabel.moreno@empresa.com",
+        "telefono": "+34 600 100 008",
+        "nivel": 3,
+        "jefeId": 2
+    },
+    {
+        "id": 9,
+        "nombre": "David Jiménez Aguilera",
+        "rol": "Coordinador de Desarrollo",
+        "email": "david.jimenez@empresa.com",
+        "telefono": "+34 600 100 009",
+        "nivel": 3,
+        "jefeId": 3
+    },
+    {
+        "id": 10,
+        "nombre": "Ana María Ruiz Vega",
+        "rol": "Coordinadora de Infraestructura",
+        "email": "ana.ruiz@empresa.com",
+        "telefono": "+34 600 100 010",
+        "nivel": 3,
+        "jefeId": 3
+    },
+    {
+        "id": 11,
+        "nombre": "Miguel Ángel Torres Reyes",
+        "rol": "Coordinador de Seguridad",
+        "email": "miguel.torres@empresa.com",
+        "telefono": "+34 600 100 011",
+        "nivel": 3,
+        "jefeId": 3
+    },
+    {
+        "id": 12,
+        "nombre": "Sandra Ortiz Gómez",
+        "rol": "Coordinadora de Soporte",
+        "email": "sandra.ortiz@empresa.com",
+        "telefono": "+34 600 100 012",
+        "nivel": 3,
+        "jefeId": 3
+    },
+    {
+        "id": 13,
+        "nombre": "Javier Ramírez Castro",
+        "rol": "Técnico de Producción",
+        "email": "javier.ramirez@empresa.com",
+        "telefono": "+34 600 100 013",
+        "nivel": 4,
+        "jefeId": 4
+    },
+    {
+        "id": 14,
+        "nombre": "María José Herrera López",
+        "rol": "Técnico de Producción",
+        "email": "maria.herrera@empresa.com",
+        "telefono": "+34 600 100 014",
+        "nivel": 4,
+        "jefeId": 4
+    },
+    {
+        "id": 15,
+        "nombre": "Carlos Martínez García",
+        "rol": "Técnico de Logística",
+        "email": "carlos.martinez@empresa.com",
+        "telefono": "+34 600 100 015",
+        "nivel": 4,
+        "jefeId": 5
+    },
+    {
+        "id": 16,
+        "nombre": "Patricia Flores Muñoz",
+        "rol": "Técnico de Logística",
+        "email": "patricia.flores@empresa.com",
+        "telefono": "+34 600 100 016",
+        "nivel": 4,
+        "jefeId": 5
+    },
+    {
+        "id": 17,
+        "nombre": "Luis Hernández Rivera",
+        "rol": "Técnico de Calidad",
+        "email": "luis.hernandez@empresa.com",
+        "telefono": "+34 600 100 017",
+        "nivel": 4,
+        "jefeId": 6
+    },
+    {
+        "id": 18,
+        "nombre": "Elena Cruz Sánchez",
+        "rol": "Técnico de Calidad",
+        "email": "elena.cruz@empresa.com",
+        "telefono": "+34 600 100 018",
+        "nivel": 4,
+        "jefeId": 6
+    },
+    {
+        "id": 19,
+        "nombre": "Jorge Vázquez Delgado",
+        "rol": "Técnico de Mantenimiento",
+        "email": "jorge.vazquez@empresa.com",
+        "telefono": "+34 600 100 019",
+        "nivel": 4,
+        "jefeId": 7
+    },
+    {
+        "id": 20,
+        "nombre": "Rosa López Fernández",
+        "rol": "Técnico de Mantenimiento",
+        "email": "rosa.lopez@empresa.com",
+        "telefono": "+34 600 100 020",
+        "nivel": 4,
+        "jefeId": 7
+    },
+    {
+        "id": 21,
+        "nombre": "Daniel Iglesias Paredes",
+        "rol": "Técnico de RRHH",
+        "email": "daniel.iglesias@empresa.com",
+        "telefono": "+34 600 100 021",
+        "nivel": 4,
+        "jefeId": 8
+    },
+    {
+        "id": 22,
+        "nombre": "Sofia Romero Castillo",
+        "rol": "Técnico de RRHH",
+        "email": "sofia.romero@empresa.com",
+        "telefono": "+34 600 100 022",
+        "nivel": 4,
+        "jefeId": 8
+    },
+    {
+        "id": 23,
+        "nombre": "Alejandro Díaz Morales",
+        "rol": "Desarrollador",
+        "email": "alejandro.diaz@empresa.com",
+        "telefono": "+34 600 100 023",
+        "nivel": 4,
+        "jefeId": 9
+    },
+    {
+        "id": 24,
+        "nombre": "Cristina García Torres",
+        "rol": "Desarrollador",
+        "email": "cristina.garcia@empresa.com",
+        "telefono": "+34 600 100 024",
+        "nivel": 4,
+        "jefeId": 9
+    },
+    {
+        "id": 25,
+        "nombre": "Manuel Ruiz Serrano",
+        "rol": "Técnico de Infraestructura",
+        "email": "manuel.ruiz@empresa.com",
+        "telefono": "+34 600 100 025",
+        "nivel": 4,
+        "jefeId": 10
+    },
+    {
+        "id": 26,
+        "nombre": "Laura Navarro Campos",
+        "rol": "Técnico de Infraestructura",
+        "email": "laura.navarro@empresa.com",
+        "telefono": "+34 600 100 026",
+        "nivel": 4,
+        "jefeId": 10
+    },
+    {
+        "id": 27,
+        "nombre": "Sergio Muñoz Jiménez",
+        "rol": "Técnico de Seguridad",
+        "email": "sergio.munoz@empresa.com",
+        "telefono": "+34 600 100 027",
+        "nivel": 4,
+        "jefeId": 11
+    },
+    {
+        "id": 28,
+        "nombre": "Beatriz Santos Pérez",
+        "rol": "Técnico de Seguridad",
+        "email": "beatriz.santos@empresa.com",
+        "telefono": "+34 600 100 028",
+        "nivel": 4,
+        "jefeId": 11
+    },
+    {
+        "id": 29,
+        "nombre": "Raúl Ortega Mendoza",
+        "rol": "Técnico de Soporte",
+        "email": "raul.ortega@empresa.com",
+        "telefono": "+34 600 100 029",
+        "nivel": 4,
+        "jefeId": 12
+    },
+    {
+        "id": 30,
+        "nombre": "Natalia Rubio Luna",
+        "rol": "Técnico de Soporte",
+        "email": "natalia.rubio@empresa.com",
+        "telefono": "+34 600 100 030",
+        "nivel": 4,
+        "jefeId": 12
+    }
+]

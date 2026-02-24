@@ -1,0 +1,195 @@
+[
+  {
+    "name": "GitHub",
+    "url": "https://github.com",
+    "logo": "https://www.google.com/s2/favicons?domain=github.com&sz=128",
+    "desc": "Repositorios",
+    "category": "Validación y desarrollo"
+  },
+  {
+    "name": "ChatGPT",
+    "url": "https://chatgpt.com",
+    "logo": "https://www.google.com/s2/favicons?domain=chatgpt.com&sz=128",
+    "desc": "Asistente IA",
+    "category": "Portales y accesos"
+  },
+  {
+    "name": "YouTube",
+    "url": "https://www.youtube.com",
+    "logo": "https://www.google.com/s2/favicons?domain=youtube.com&sz=128",
+    "desc": "Videos y Música",
+    "category": "Portales y accesos"
+  },
+  {
+    "name": "Google",
+    "url": "https://www.google.com",
+    "logo": "https://www.google.com/s2/favicons?domain=google.com&sz=128",
+    "desc": "Buscador",
+    "category": "Portales y accesos"
+  },
+  {
+    "name": "Gmail",
+    "url": "https://mail.google.com",
+    "logo": "https://www.google.com/s2/favicons?domain=mail.google.com&sz=128",
+    "desc": "Email",
+    "category": "Portales y accesos"
+  },
+  {
+    "name": "WhatsApp",
+    "url": "https://web.whatsapp.com",
+    "logo": "https://www.google.com/s2/favicons?domain=whatsapp.com&sz=128",
+    "desc": "Mensajes",
+    "category": "Portales y accesos"
+  },
+  {
+    "name": "Calendar",
+    "url": "https://calendar.google.com",
+    "logo": "https://www.google.com/s2/favicons?domain=calendar.google.com&sz=128",
+    "desc": "Eventos",
+    "category": "Gestion de recursos"
+  },
+  {
+    "name": "Maps",
+    "url": "https://maps.google.com",
+    "logo": "https://www.google.com/s2/favicons?domain=maps.google.com&sz=128",
+    "desc": "Navegación",
+    "category": "Portales y accesos"
+  },
+  {
+    "name": "Spotify",
+    "url": "https://open.spotify.com",
+    "logo": "https://www.google.com/s2/favicons?domain=spotify.com&sz=128",
+    "desc": "Tu música",
+    "category": "Portales y accesos"
+  },
+  {
+    "name": "Netflix",
+    "url": "https://www.netflix.com",
+    "logo": "https://www.google.com/s2/favicons?domain=netflix.com&sz=128",
+    "desc": "Cine y Series",
+    "category": "Herramientas"
+  },
+  {
+    "name": "Amazon",
+    "url": "https://www.amazon.com",
+    "logo": "https://www.google.com/s2/favicons?domain=amazon.com&sz=128",
+    "desc": "Compras Online",
+    "category": "Gestion de recursos"
+  },
+  {
+    "name": "Wikipedia",
+    "url": "https://www.wikipedia.org",
+    "logo": "https://www.google.com/s2/favicons?domain=wikipedia.org&sz=128",
+    "desc": "Enciclopedia",
+    "category": "Herramientas"
+  },
+  {
+    "name": "Reddit",
+    "url": "https://www.reddit.com",
+    "logo": "https://www.google.com/s2/favicons?domain=reddit.com&sz=128",
+    "desc": "Foros",
+    "category": "Validación y desarrollo"
+  },
+  {
+    "name": "X / Twitter",
+    "url": "https://twitter.com",
+    "logo": "https://www.google.com/s2/favicons?domain=twitter.com&sz=128",
+    "category": "Herramientas"
+  },
+  {
+    "name": "Linkedin",
+    "url": "https://www.linkedin.com",
+    "logo": "https://www.google.com/s2/favicons?domain=linkedin.com&sz=128",
+    "category": "Herramientas"
+  },
+  {
+    "name": "Twitch",
+    "url": "https://www.twitch.tv",
+    "logo": "https://www.google.com/s2/favicons?domain=twitch.tv&sz=128",
+    "category": "Herramientas"
+  },
+  {
+    "name": "Discord",
+    "url": "https://discord.com",
+    "logo": "https://www.google.com/s2/favicons?domain=discord.com&sz=128",
+    "category": "Validación y desarrollo"
+  },
+  {
+    "name": "Instagram",
+    "url": "https://www.instagram.com",
+    "logo": "https://www.google.com/s2/favicons?domain=instagram.com&sz=128",
+    "category": "Herramientas"
+  },
+  {
+    "name": "Facebook",
+    "url": "https://www.facebook.com",
+    "logo": "https://www.google.com/s2/favicons?domain=facebook.com&sz=128",
+    "category": "Herramientas"
+  },
+  {
+    "name": "TikTok",
+    "url": "https://www.tiktok.com",
+    "logo": "https://www.google.com/s2/favicons?domain=tiktok.com&sz=128",
+    "category": "Herramientas"
+  },
+  {
+    "name": "El País",
+    "url": "https://elpais.com",
+    "logo": "https://www.google.com/s2/favicons?domain=elpais.com&sz=128",
+    "category": "Herramientas"
+  },
+  {
+    "name": "Marca",
+    "url": "https://www.marca.com",
+    "logo": "https://www.google.com/s2/favicons?domain=marca.com&sz=128",
+    "category": "Herramientas"
+  },
+  {
+    "name": "La Vanguardia",
+    "url": "https://www.lavanguardia.com",
+    "logo": "https://www.google.com/s2/favicons?domain=lavanguardia.com&sz=128",
+    "category": "Herramientas"
+  },
+  {
+    "name": "BBC News",
+    "url": "https://www.bbc.com/news",
+    "logo": "https://www.google.com/s2/favicons?domain=bbc.com&sz=128",
+    "category": "Herramientas"
+  },
+  {
+    "name": "Stack Overflow",
+    "url": "https://stackoverflow.com",
+    "logo": "https://www.google.com/s2/favicons?domain=stackoverflow.com&sz=128",
+    "category": "Validación y desarrollo"
+  },
+  {
+    "name": "NPM",
+    "url": "https://www.npmjs.com",
+    "logo": "https://www.google.com/s2/favicons?domain=npmjs.com&sz=128",
+    "category": "Validación y desarrollo"
+  },
+  {
+    "name": "Pinterest",
+    "url": "https://www.pinterest.com",
+    "logo": "https://www.google.com/s2/favicons?domain=pinterest.com&sz=128",
+    "category": "Herramientas"
+  },
+  {
+    "name": "Meteocat",
+    "url": "https://www.meteo.cat",
+    "logo": "https://www.google.com/s2/favicons?domain=meteo.cat&sz=128",
+    "category": "Gestion de recursos"
+  },
+  {
+    "name": "Canva",
+    "url": "https://www.canva.com",
+    "logo": "https://www.google.com/s2/favicons?domain=canva.com&sz=128",
+    "category": "Herramientas"
+  },
+  {
+    "name": "Wallapop",
+    "url": "https://es.wallapop.com",
+    "logo": "https://www.google.com/s2/favicons?domain=wallapop.com&sz=128",
+    "category": "Gestion de recursos"
+  }
+]

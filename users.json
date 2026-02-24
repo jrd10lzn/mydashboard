@@ -1,0 +1,16 @@
+[
+  {
+    "email": "jrdlzn@gmail.com",
+    "nombre": "Jordi Lozano Panades",
+    "departamento": "Dirección",
+    "password": "123",
+    "rol": "admin"
+  },
+  {
+    "email": "jrdlznps4@gmail.com",
+    "nombre": "Jordi Lozano Panades",
+    "departamento": "Técnicos",
+    "password": "123",
+    "rol": "usuario"
+  }
+]

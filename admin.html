@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarPlay Launcher - Administrador</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body[data-view="admin"] .dashboard {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        body[data-view="admin"] .admin-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+        
+        body[data-view="admin"] .admin-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        body[data-view="admin"] .admin-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .admin-tab {
+            padding: 0.6rem 1.2rem;
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius-md);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        
+        .admin-tab:hover {
+            background: var(--card-hover);
+            color: white;
+        }
+        
+        .admin-tab.active {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+        
+        .admin-section {
+            display: none;
+        }
+        
+        .admin-section.active {
+            display: block;
+        }
+
+        .admin-toolbar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .admin-search {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.6rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .admin-search:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .admin-search::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn-add {
+            padding: 0.6rem 1.2rem;
+            background: var(--accent-color);
+            border: none;
+            border-radius: var(--border-radius-md);
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        .btn-add:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--card-bg);
+            border-radius: var(--border-radius-md);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .admin-table th,
+        .admin-table td {
+            padding: 0.8rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .admin-table th {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .admin-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .admin-table tr:hover td {
+            background: var(--card-hover);
+        }
+        
+        .admin-table img {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+        
+        .admin-actions {
+            display: flex;
+            gap: 0.4rem;
+        }
+        
+        .btn-icon {
+            padding: 0.4rem 0.6rem;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.4rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .btn-icon.edit {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+        
+        .btn-icon.edit:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-icon.delete {
+            border-color: #ff3b30;
+            color: #ff3b30;
+        }
+        
+        .btn-icon.delete:hover {
+            background: #ff3b30;
+            color: white;
+        }
+
+        .admin-action-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.4rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-action-btn:hover {
+            background: var(--card-hover);
+            color: white;
+        }
+
+        .admin-action-btn.edit {
+            color: var(--accent-color);
+        }
+
+        .admin-action-btn.edit:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .admin-action-btn.delete {
+            color: #ff3b30;
+        }
+
+        .admin-action-btn.delete:hover {
+            background: #ff3b30;
+            color: white;
+        }
+
+        .admin-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .admin-modal.active {
+            display: flex;
+        }
+        
+        .admin-modal-content {
+            background: #1a1a1a;
+            width: 90%;
+            max-width: 500px;
+            padding: 2rem;
+            border-radius: var(--border-radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .admin-modal-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .admin-modal-content::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .admin-modal-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .admin-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .admin-modal-header h2 {
+            color: var(--accent-color);
+            margin: 0;
+            font-size: 1.3rem;
+        }
+        
+        .admin-modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            line-height: 1;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        
+        .admin-modal-close:hover {
+            opacity: 1;
+        }
+        
+        .admin-form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .admin-form-group label {
+            display: block;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+        }
+        
+        .admin-form-group input,
+        .admin-form-group select,
+        .admin-form-group textarea {
+            width: 100%;
+            padding: 0.7rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 0.95rem;
+        }
+        
+        .admin-form-group input:focus,
+        .admin-form-group select:focus,
+        .admin-form-group textarea:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .admin-form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .admin-form-actions {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+        
+        .admin-btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        .admin-btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .admin-btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .admin-btn-save {
+            background: var(--accent-color);
+            color: white;
+        }
+        
+        .admin-btn-save:hover {
+            opacity: 0.9;
+        }
+
+        .login-screen,
+        .setup-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        .login-box {
+            position: relative;
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: var(--border-radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 90%;
+            max-width: 380px;
+            text-align: center;
+        }
+        
+        .login-box h2 {
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .login-box p {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .login-box input {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 1rem;
+        }
+        
+        .login-box input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .login-box input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .login-error {
+            color: #ff3b30;
+            margin-bottom: 0.8rem;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .login-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .login-close:hover {
+            color: white;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-libre { background: #34c759; color: white; }
+        .status-ocupado { background: #ffcc00; color: black; }
+        .status-no-disponible { background: #ff3b30; color: white; }
+    </style>
+    <script>
+        const currentUser = localStorage.getItem('currentUser');
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <script>
+        const currentUser = localStorage.getItem('currentUser');
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        } else {
+            const user = JSON.parse(currentUser);
+            if (user.rol !== 'admin') {
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</head>
+
+<body data-view="admin">
+    <nav class="sidebar">
+        <div class="sidebar-top">
+            <a href="index.html" class="menu-item" aria-label="Inicio">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+                </svg>
+            </a>
+            <a href="navigator.html" class="menu-item" aria-label="Navegador">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 0 1 5.08 16zm2.95-8H5.08a7.987 7.987 0 0 1 3.26-3.56C7.74 5.64 7.28 6.84 6.95 8zm7.32 11.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a7.987 7.987 0 0 1-3.26 3.56zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.34.16-2h4.68c.09.66.16 1.32.16 2s-.07 1.34-.16 2zm.24 6c.66-.08 1.32-.14 2-.14s1.34.06 2 .14v3.38c-.64.16-1.31.26-2 .26s-1.36-.1-2-.26V20zm3.16-2c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38zm-1.38-10c-.32-1.25-.78-2.45-1.38-3.56A7.987 7.987 0 0 1 18.92 8h-2.95z" />
+                </svg>
+            </a>
+            <a href="catalog.html" class="menu-item" aria-label="Catalogo">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" />
+                </svg>
+            </a>
+            <a href="contactos.html" class="menu-item" aria-label="Contactos">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                </svg>
+            </a>
+            <a href="admin.html" class="menu-item active" aria-label="Administrador">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                </svg>
+            </a>
+        </div>
+        <div class="sidebar-bottom">
+            <a href="#" class="menu-item" id="logout-btn" aria-label="Cerrar sesión" style="display: none;">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+                </svg>
+            </a>
+            <div class="user-avatar" id="user-avatar" style="display: none;"></div>
+            <div class="time-block">
+                <div class="time" id="clock">--:--</div>
+                <div class="week-num" id="week-display">KW--.-</div>
+            </div>
+            <a href="settings.html" class="menu-item settings-item" aria-label="Ajustes">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+                </svg>
+            </a>
+        </div>
+    </nav>
+
+    <main class="dashboard">
+        <header class="dashboard-header">
+            <h1 id="view-title">ADMINISTRADOR</h1>
+        </header>
+
+        <div class="admin-container">
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-tab="links">Enlaces</button>
+                <button class="admin-tab" data-tab="vehicles">Vehículos</button>
+                <button class="admin-tab" data-tab="users">Usuarios</button>
+            </div>
+
+            <div id="links-section" class="admin-section active">
+                <div class="admin-toolbar">
+                    <input type="text" class="admin-search" placeholder="Buscar..." id="search-links">
+                    <button class="btn-add" onclick="openModal('link')">+ Nuevo</button>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Logo</th>
+                            <th>Nombre</th>
+                            <th>URL</th>
+                            <th>Descripción</th>
+                            <th>Categoría</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="links-table-body"></tbody>
+                </table>
+            </div>
+
+            <div id="vehicles-section" class="admin-section">
+                <div class="admin-toolbar">
+                    <input type="text" class="admin-search" placeholder="Buscar..." id="search-vehicles">
+                    <button class="btn-add" onclick="openModal('vehicle')">+ Nuevo</button>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Imagen</th>
+                            <th>Marca</th>
+                            <th>Modelo</th>
+                            <th>VIN</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vehicles-table-body"></tbody>
+                </table>
+            </div>
+
+            <div id="users-section" class="admin-section">
+                <div class="admin-toolbar">
+                    <input type="text" class="admin-search" placeholder="Buscar..." id="search-users">
+                    <button class="btn-add" onclick="openModal('user')">+ Nuevo</button>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Rol</th>
+                            <th>Email</th>
+                            <th>Teléfono</th>
+                            <th>Nivel</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="item-modal" class="admin-modal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h2 id="modal-title">Nuevo</h2>
+                <button class="admin-modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="item-form">
+                <div id="form-fields"></div>
+                <div class="admin-form-actions">
+                    <button type="button" class="admin-btn admin-btn-cancel" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="admin-btn admin-btn-save">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let adminData = { links: [], vehicles: [], users: [] };
+        let editId = null;
+        let currentTab = 'links';
+
+        const categories = [
+            "Portales y accesos",
+            "Gestion de recursos",
+            "Validación y desarrollo",
+            "Herramientas"
+        ];
+
+        function checkAuth() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || currentUser.rol !== 'admin') {
+                window.location.href = 'login.html';
+                return;
+            }
+            loadAdminData();
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        async function loadAdminData() {
+            try {
+                const [linksRes, vehiclesRes, usersRes] = await Promise.all([
+                    fetch('links.json'),
+                    fetch('vehicles.json'),
+                    fetch('contactos.json')
+                ]);
+                adminData.links = await linksRes.json();
+                adminData.vehicles = await vehiclesRes.json();
+                adminData.users = await usersRes.json();
+                renderTables();
+            } catch (e) {
+                console.error('Error loading data:', e);
+            }
+        }
+
+        function renderTables() {
+            renderLinksTable();
+            renderVehiclesTable();
+            renderUsersTable();
+        }
+
+        function renderLinksTable() {
+            const search = document.getElementById('search-links').value.toLowerCase();
+            const filtered = adminData.links.filter(l => 
+                l.name.toLowerCase().includes(search) || 
+                l.desc.toLowerCase().includes(search) ||
+                l.url.toLowerCase().includes(search)
+            );
+            
+            const tbody = document.getElementById('links-table-body');
+            tbody.innerHTML = filtered.map(link => `
+                <tr>
+                    <td><img src="${link.logo}" alt="${link.name}"></td>
+                    <td>${link.name}</td>
+                    <td><a href="${link.url}" target="_blank" style="color: var(--accent-color);">${link.url.substring(0, 30)}...</a></td>
+                    <td>${link.desc}</td>
+                    <td>${link.category}</td>
+                    <td class="admin-actions">
+                        <button class="admin-action-btn edit" onclick="editItem('link', '${link.name}')" title="Editar">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                        </button>
+                        <button class="admin-action-btn delete" onclick="deleteItem('link', '${link.name}')" title="Eliminar">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderVehiclesTable() {
+            const search = document.getElementById('search-vehicles').value.toLowerCase();
+            const filtered = adminData.vehicles.filter(v => 
+                v.brand.toLowerCase().includes(search) || 
+                v.model.toLowerCase().includes(search) ||
+                v.vin.toLowerCase().includes(search)
+            );
+            
+            const tbody = document.getElementById('vehicles-table-body');
+            tbody.innerHTML = filtered.map(v => `
+                <tr>
+                    <td><img src="${v.image}" alt="${v.brand} ${v.model}"></td>
+                    <td>${v.brand}</td>
+                    <td>${v.model}</td>
+                    <td>${v.vin}</td>
+                    <td><span class="status-badge status-${v.status}">${v.status}</span></td>
+                    <td class="admin-actions">
+                        <button class="admin-action-btn edit" onclick="editItem('vehicle', '${v.id}')" title="Editar">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                        </button>
+                        <button class="admin-action-btn delete" onclick="deleteItem('vehicle', '${v.id}')" title="Eliminar">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderUsersTable() {
+            const search = document.getElementById('search-users').value.toLowerCase();
+            const filtered = adminData.users.filter(u => 
+                u.nombre.toLowerCase().includes(search) || 
+                u.rol.toLowerCase().includes(search) ||
+                u.email.toLowerCase().includes(search)
+            );
+            
+            const tbody = document.getElementById('users-table-body');
+            tbody.innerHTML = filtered.map(u => `
+                <tr>
+                    <td>${u.nombre}</td>
+                    <td>${u.rol}</td>
+                    <td>${u.email}</td>
+                    <td>${u.telefono}</td>
+                    <td>${u.nivel}</td>
+                    <td class="admin-actions">
+                        <button class="admin-action-btn edit" onclick="editItem('user', ${u.id})" title="Editar">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                        </button>
+                        <button class="admin-action-btn delete" onclick="deleteItem('user', ${u.id})" title="Eliminar">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openModal(type, id = null) {
+            editId = id;
+            const modal = document.getElementById('item-modal');
+            const title = document.getElementById('modal-title');
+            const fields = document.getElementById('form-fields');
+            
+            if (type === 'link') {
+                title.textContent = id ? 'Editar Enlace' : 'Nuevo Enlace';
+                const item = id ? adminData.links.find(l => l.name === id) : null;
+                fields.innerHTML = `
+                    <div class="admin-form-group">
+                        <label>Nombre</label>
+                        <input type="text" name="name" value="${item?.name || ''}" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>URL</label>
+                        <input type="url" name="url" value="${item?.url || ''}" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Logo (URL)</label>
+                        <input type="url" name="logo" value="${item?.logo || ''}">
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Descripción</label>
+                        <input type="text" name="desc" value="${item?.desc || ''}">
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Categoría</label>
+                        <select name="category">
+                            ${categories.map(c => `<option value="${c}" ${item?.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            } else if (type === 'vehicle') {
+                title.textContent = id ? 'Editar Vehículo' : 'Nuevo Vehículo';
+                const item = id ? adminData.vehicles.find(v => v.id === id) : null;
+                fields.innerHTML = `
+                    <div class="admin-form-group">
+                        <label>ID</label>
+                        <input type="text" name="id" value="${item?.id || ''}" required ${id ? 'readonly' : ''}>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Marca</label>
+                        <input type="text" name="brand" value="${item?.brand || ''}" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Modelo</label>
+                        <input type="text" name="model" value="${item?.model || ''}" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Descripción</label>
+                        <textarea name="description">${item?.description || ''}</textarea>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>VIN</label>
+                        <input type="text" name="vin" value="${item?.vin || ''}" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>ECU 0019</label>
+                        <input type="text" name="ecu_0019" value="${item?.ecu_0019 || ''}">
+                    </div>
+                    <div class="admin-form-group">
+                        <label>ECU 0075</label>
+                        <input type="text" name="ecu_0075" value="${item?.ecu_0075 || ''}">
+                    </div>
+                    <div class="admin-form-group">
+                        <label>ECU 005F</label>
+                        <input type="text" name="ecu_005F" value="${item?.ecu_005F || ''}">
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Imagen (URL)</label>
+                        <input type="url" name="image" value="${item?.image || ''}">
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Color (Hex)</label>
+                        <input type="text" name="color" value="${item?.color || ''}">
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Estado</label>
+                        <select name="status">
+                            <option value="libre" ${item?.status === 'libre' ? 'selected' : ''}>Libre</option>
+                            <option value="ocupado" ${item?.status === 'ocupado' ? 'selected' : ''}>Ocupado</option>
+                            <option value="no disponible" ${item?.status === 'no disponible' ? 'selected' : ''}>No disponible</option>
+                        </select>
+                    </div>
+                `;
+            } else if (type === 'user') {
+                title.textContent = id ? 'Editar Usuario' : 'Nuevo Usuario';
+                const item = id ? adminData.users.find(u => u.id === id) : null;
+                const maxId = adminData.users.length > 0 ? Math.max(...adminData.users.map(u => u.id)) : 0;
+                fields.innerHTML = `
+                    <div class="admin-form-group">
+                        <label>Nombre</label>
+                        <input type="text" name="nombre" value="${item?.nombre || ''}" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Rol</label>
+                        <input type="text" name="rol" value="${item?.rol || ''}" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" value="${item?.email || ''}" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Teléfono</label>
+                        <input type="text" name="telefono" value="${item?.telefono || ''}">
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Nivel (1-4)</label>
+                        <input type="number" name="nivel" min="1" max="4" value="${item?.nivel || 1}">
+                    </div>
+                    <div class="admin-form-group">
+                        <label>Jefe ID</label>
+                        <input type="number" name="jefeId" value="${item?.jefeId || ''}">
+                    </div>
+                `;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function editItem(type, id) {
+            openModal(type, id);
+        }
+
+        async function deleteItem(type, id) {
+            if (!confirm('¿Estás seguro de que quieres eliminar este elemento?')) return;
+            
+            if (type === 'link') {
+                adminData.links = adminData.links.filter(l => l.name !== id);
+                await saveToFile('links.json', adminData.links);
+                renderLinksTable();
+            } else if (type === 'vehicle') {
+                adminData.vehicles = adminData.vehicles.filter(v => v.id !== id);
+                await saveToFile('vehicles.json', adminData.vehicles);
+                renderVehiclesTable();
+            } else if (type === 'user') {
+                adminData.users = adminData.users.filter(u => u.id !== id);
+                await saveToFile('contactos.json', adminData.users);
+                renderUsersTable();
+            }
+        }
+
+        async function saveToFile(filename, data) {
+            const blob = new Blob([JSON.stringify(data, null, 4)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            alert('Por favor, descarga el archivo y reemplázalo en el servidor. También puedes copiar el contenido y guardarlo manualmente.');
+            alert('Contenido para ' + filename + ':\n\n' + JSON.stringify(data, null, 4));
+        }
+
+        document.getElementById('item-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            if (currentTab === 'link') {
+                if (editId) {
+                    const idx = adminData.links.findIndex(l => l.name === editId);
+                    if (idx !== -1) adminData.links[idx] = data;
+                } else {
+                    if (!data.logo) data.logo = `https://www.google.com/s2/favicons?domain=${new URL(data.url).hostname}&sz=128`;
+                    adminData.links.push(data);
+                }
+                await saveToFile('links.json', adminData.links);
+                renderLinksTable();
+            } else if (currentTab === 'vehicle') {
+                if (editId) {
+                    const idx = adminData.vehicles.findIndex(v => v.id === editId);
+                    if (idx !== -1) adminData.vehicles[idx] = { ...adminData.vehicles[idx], ...data };
+                } else {
+                    adminData.vehicles.push(data);
+                }
+                await saveToFile('vehicles.json', adminData.vehicles);
+                renderVehiclesTable();
+            } else if (currentTab === 'user') {
+                if (editId) {
+                    const idx = adminData.users.findIndex(u => u.id === editId);
+                    if (idx !== -1) adminData.users[idx] = { ...adminData.users[idx], ...data, id: editId };
+                } else {
+                    const maxId = adminData.users.length > 0 ? Math.max(...adminData.users.map(u => u.id)) : 0;
+                    adminData.users.push({ ...data, id: maxId + 1 });
+                }
+                await saveToFile('contactos.json', adminData.users);
+                renderUsersTable();
+            }
+            
+            closeModal();
+        });
+
+        function closeModal() {
+            document.getElementById('item-modal').classList.remove('active');
+            editId = null;
+        }
+
+        document.querySelectorAll('.admin-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab + '-section').classList.add('active');
+                currentTab = tab.dataset.tab;
+            });
+        });
+
+        document.getElementById('search-links').addEventListener('input', renderLinksTable);
+        document.getElementById('search-vehicles').addEventListener('input', renderVehiclesTable);
+        document.getElementById('search-users').addEventListener('input', renderUsersTable);
+
+        checkAuth();
+    </script>
+</body>
+
+</html>

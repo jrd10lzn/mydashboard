@@ -334,9 +334,8 @@ body {
 .cards-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(3, 8rem) auto;
+    grid-template-rows: repeat(5, 8rem);
     gap: 0.8rem;
-    /* Reduced to save space */
     flex: 1;
     min-height: 0;
 }
@@ -398,6 +397,53 @@ body[data-view="catalog"] .card-medium {
     transform: translateY(-4px);
     border-color: rgba(255, 255, 255, 0.2);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.card.widget-maps,
+.card.widget-maps.showing-delete {
+    background: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.7)), url(img/mapa.webp) center/cover !important;
+}
+
+.card.widget-maps:hover,
+.card.widget-maps.showing-delete:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.widget-radio.showing-delete:hover,
+.widget-weather.showing-delete:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.card.widget-radio:hover,
+.card.widget-weather:hover {
+    background: var(--card-hover);
+}
+
+.widget-weather {
+    position: relative;
+    overflow: visible;
+}
+
+.weather-input-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.weather-autocomplete {
+    background: rgba(30, 30, 30, 0.98);
+    border-radius: 0 0 0.4rem 0.4rem;
+    max-height: 150px;
+    overflow-y: auto;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.weather-autocomplete div:hover {
+    background: rgba(255, 255, 255, 0.1);
 }
 
 .card-icon-img {
@@ -466,6 +512,7 @@ body[data-view="catalog"] .card-medium {
     flex-direction: column;
     align-items: flex-end;
     margin-top: auto;
+    padding-bottom: 0.5rem;
 }
 
 .weather-temp {
@@ -1187,6 +1234,105 @@ body[data-view="catalog"] .card-medium {
 .empty-plus {
     color: rgba(255, 255, 255, 0.5);
     cursor: pointer;
+}
+
+.empty-cell {
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.empty-cell:hover {
+    border-color: var(--accent-color);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* Widget styles */
+.widget {
+    position: relative;
+}
+
+.widget-menu-btn {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.3rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 20;
+    border: none;
+    padding: 0;
+}
+
+.widget:hover .widget-menu-btn {
+    opacity: 1;
+}
+
+.widget-menu-btn span {
+    font-size: 1rem;
+    color: white;
+    line-height: 1;
+}
+
+.widget-maps {
+    background: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.7)), url(img/mapa.webp) center/cover;
+}
+
+.widget-delete-content .delete-btn,
+.widget-delete-content .edit-btn {
+    color: white;
+    cursor: pointer;
+    opacity: 0.8;
+    pointer-events: auto;
+    transition: opacity 0.2s;
+}
+
+.widget-delete-content .delete-btn:hover,
+.widget-delete-content .edit-btn:hover {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.widget-delete-content {
+    display: none;
+    background: transparent;
+    pointer-events: none;
+    z-index: 50;
+}
+
+.widget.showing-delete > *:not(.widget-menu-btn):not(.widget-delete-content) {
+    display: none !important;
+}
+
+.widget.showing-delete .widget-delete-content {
+    display: flex !important;
+}
+
+.widget-maps.showing-delete {
+    background: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.7)), url(img/mapa.webp) center/cover !important;
+}
+
+.widget-radio.showing-delete {
+    background: var(--card-gradient-accent) !important;
+}
+
+.widget-weather.showing-delete {
+    background-image: none !important;
+}
+
+.widget.showing-delete .widget-menu-btn {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 100 !important;
+}
+
+.hidden {
+    display: none !important;
 }
 
 .card-menu-dropdown {

@@ -361,35 +361,66 @@ if (type === 'vehicle') {
 
     // --- View Specific Initialization ---
     if (currentView === 'home') {
-        const weather = document.getElementById('template-weather');
-        const radio = document.getElementById('template-radio');
-        
-        // Get saved configuration (array of 9 items, each can be null or link object)
+        const GRID_COLS = 4;
+        const GRID_ROWS = 5;
+        const TOTAL_CELLS = GRID_COLS * GRID_ROWS;
+
+        const WIDGET_TYPES = {
+            weather: { width: 2, height: 1, name: 'El Tiempo' },
+            maps: { width: 2, height: 2, name: 'Google Maps' },
+            radio: { width: 2, height: 2, name: 'Radio' }
+        };
+
         let savedConfig = [];
         try {
             savedConfig = JSON.parse(localStorage.getItem('landing-links')) || [];
         } catch(e) {}
-        
-        // Ensure we have 9 slots
-        while (savedConfig.length < 10) savedConfig.push(null);
-        
-        const isConfigured = savedConfig.some(s => s !== null);
-        
-        // Function to create empty card with +
+
+        while (savedConfig.length < TOTAL_CELLS) savedConfig.push(null);
+
+        function getCellPosition(index) {
+            return {
+                col: (index % GRID_COLS) + 1,
+                row: Math.floor(index / GRID_COLS) + 1
+            };
+        }
+
+        function canPlaceWidget(index, width, height) {
+            const pos = getCellPosition(index);
+            if (pos.col + width - 1 > GRID_COLS) return false;
+            if (pos.row + height - 1 > GRID_ROWS) return false;
+
+            const coveredCells = getCoveredCells(index);
+
+            for (let r = 0; r < height; r++) {
+                for (let c = 0; c < width; c++) {
+                    const cellIndex = (pos.row - 1 + r) * GRID_COLS + (pos.col - 1 + c);
+                    if (coveredCells.has(cellIndex) || (savedConfig[cellIndex] && savedConfig[cellIndex].type === 'link')) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
         function createEmptyCard(index) {
             const card = document.createElement('div');
-            card.className = 'card card-small horizontal-small-card';
+            card.className = 'card card-small horizontal-small-card empty-cell';
             card.dataset.index = index;
-            
+
             card.innerHTML = `<svg class="empty-plus" viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
                 <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
             </svg>`;
             card.style.cursor = 'pointer';
-            card.addEventListener('click', () => openLinkSelector(index));
+
+            const pos = getCellPosition(index);
+            card.style.gridColumn = pos.col;
+            card.style.gridRow = pos.row;
+
+            card.addEventListener('click', () => openItemSelector(index));
             return card;
         }
-        
-        // Function to create filled card
+
         function createFilledCard(link, index) {
             const card = document.createElement('a');
             card.href = link.url;
@@ -397,13 +428,17 @@ if (type === 'vehicle') {
             card.className = 'card card-small horizontal-small-card';
             card.dataset.index = index;
             card.dataset.link = JSON.stringify(link);
-            
+
+            const pos = getCellPosition(index);
+            card.style.gridColumn = pos.col;
+            card.style.gridRow = pos.row;
+
             const menuBtn = `
                 <div class="card-menu-btn" data-index="${index}">
                     <span class="menu-dots">⋯</span>
                 </div>
             `;
-            
+
             card.innerHTML = `
                 ${menuBtn}
                 <div class="card-main-content" data-index="${index}">
@@ -419,25 +454,22 @@ if (type === 'vehicle') {
                     </svg>
                 </div>
             `;
-            
-            // Add click event to menu button
+
             const btn = card.querySelector('.card-menu-btn');
             const cardContent = card.querySelector('.card-main-content');
             const deleteContent = card.querySelector('.card-delete-content');
             const dots = btn.querySelector('.menu-dots');
-            
+
             btn.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
                 
                 if (cardContent.style.display === 'none') {
-                    // Cancel delete mode - restore content
                     dots.style.display = 'block';
                     cardContent.style.display = 'flex';
                     deleteContent.style.display = 'none';
                     card.href = link.url;
                 } else {
-                    // Show delete mode
                     dots.style.display = 'block';
                     cardContent.style.display = 'none';
                     deleteContent.style.display = 'flex';
@@ -445,55 +477,437 @@ if (type === 'vehicle') {
                     card.target = '_self';
                 }
             });
-            
-            // Add click event to delete button
+
             const deleteBtn = card.querySelector('.delete-btn');
             deleteBtn.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
                 deleteCard(index);
             });
-            
+
             return card;
         }
-        
-        // Function to delete card
+
+        function createWidgetCard(widgetType, index) {
+            const template = document.getElementById(`template-${widgetType}`);
+            if (!template) return null;
+
+            const widget = template.cloneNode(true);
+            widget.id = `widget-${index}`;
+            widget.style.display = '';
+            widget.classList.remove('hidden');
+
+            const pos = getCellPosition(index);
+            const wInfo = WIDGET_TYPES[widgetType];
+            widget.style.gridColumn = `${pos.col} / span ${wInfo.width}`;
+            widget.style.gridRow = `${pos.row} / span ${wInfo.height}`;
+
+            if (widgetType === 'maps') {
+                widget.addEventListener('click', (e) => {
+                    const deleteContent = widget.querySelector('.widget-delete-content');
+                    if (deleteContent && deleteContent.style.display === 'flex') return;
+                    if (!e.target.closest('.widget-menu-btn')) {
+                        window.open('https://maps.google.com', '_blank');
+                    }
+                });
+                widget.style.cursor = 'pointer';
+            }
+
+            if (widgetType === 'weather') {
+                updateWeatherWidget(widget, index);
+            }
+
+            if (widgetType === 'radio') {
+                initRadioWidget(widget, `radio-${index}`, index);
+            }
+
+            const menuBtn = widget.querySelector('.widget-menu-btn');
+            
+            if (menuBtn) {
+                menuBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    let deleteContent = widget.querySelector('.widget-delete-content');
+                    
+                    if (!deleteContent) {
+                        const isWeather = widgetType === 'weather';
+                        const iconsHtml = isWeather ? `
+                            <svg class="delete-btn" viewBox="0 0 24 24" width="28" height="28" fill="currentColor" style="cursor:pointer;opacity:0.8;">
+                                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                            </svg>
+                            <svg class="edit-btn" viewBox="0 0 24 24" width="28" height="28" fill="currentColor" style="cursor:pointer;opacity:0.8;">
+                                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                            </svg>
+                        ` : `
+                            <svg class="delete-btn" viewBox="0 0 24 24" width="32" height="32" fill="currentColor" style="cursor:pointer;opacity:0.8;">
+                                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                            </svg>
+                        `;
+                        
+                        const deleteDiv = document.createElement('div');
+                        deleteDiv.className = 'widget-delete-content';
+                        deleteDiv.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;gap:1.5rem;background:rgba(0,0,0,0.8);border-radius:1.2rem;z-index:25;';
+                        deleteDiv.innerHTML = iconsHtml;
+                        widget.appendChild(deleteDiv);
+                        deleteContent = deleteDiv;
+                        
+                        deleteDiv.querySelector('.delete-btn').addEventListener('click', function(ev) {
+                            ev.preventDefault();
+                            ev.stopPropagation();
+                            deleteWidget(index);
+                        });
+                        
+                        if (isWeather) {
+                            deleteDiv.querySelector('.edit-btn').addEventListener('click', function(ev) {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                localStorage.removeItem(`weather-location-${index}`);
+                                const weatherContent = widget.querySelector('.weather-content');
+                                const weatherInputWrapper = widget.querySelector('.weather-input-container');
+                                if (weatherContent && weatherInputWrapper) {
+                                    weatherInputWrapper.style.display = 'flex';
+                                    weatherContent.style.display = 'none';
+                                    weatherInputWrapper.querySelector('input').value = '';
+                                }
+                                deleteContent.style.display = 'none';
+                                widget.classList.remove('showing-delete');
+                            });
+                        }
+                    }
+                    
+                    const isShowingDelete = deleteContent.style.display === 'flex';
+                    
+                    if (isShowingDelete) {
+                        deleteContent.style.display = 'none';
+                        widget.classList.remove('showing-delete');
+                    } else {
+                        deleteContent.style.display = 'flex';
+                        widget.classList.add('showing-delete');
+                    }
+                });
+            }
+
+            return widget;
+        }
+
+        function updateWeatherWidget(widget, index) {
+            const weatherContent = widget.querySelector('.weather-content');
+            const weatherInputWrapper = widget.querySelector('.weather-input-wrapper');
+            const locationInput = widget.querySelector('.weather-location-input');
+            const autocomplete = widget.querySelector('.weather-autocomplete');
+            const clockEl = widget.querySelector('.weather-time');
+            const tempEl = widget.querySelector('.weather-temp');
+            const descEl = widget.querySelector('.weather-desc');
+            const locationEl = widget.querySelector('.weather-location');
+
+            const savedLocation = localStorage.getItem(`weather-location-${index}`);
+            const savedCoords = savedLocation ? JSON.parse(savedLocation) : null;
+
+            function updateClock() {
+                const now = new Date();
+                if (clockEl) clockEl.textContent = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            async function fetchWeatherData(lat, lon, locationName) {
+                try {
+                    if (locationEl) locationEl.textContent = locationName || "Ubicación";
+                    
+                    const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+                    const data = await response.json();
+                    if (tempEl) tempEl.textContent = `${Math.round(data.current_weather.temperature)}°C`;
+                    
+                    const weatherCode = data.current_weather.weathercode;
+                    const isDay = data.current_weather.is_day === 1;
+                    
+                    let bgImage = '';
+                    let weatherDescText = '';
+                    
+                    const prefix = isDay ? '' : 'noche_';
+                    const suffix = isDay ? '' : ' (noche)';
+                    const horizontalOverlay = 'linear-gradient(to right, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.3) 100%)';
+                    
+                    if (weatherCode === 0) {
+                        bgImage = `url(img/${prefix}sol.webp) center/cover, ${horizontalOverlay}`;
+                        weatherDescText = isDay ? '☀️ Despejado' : '🌙 Despejado' + suffix;
+                    } else if (weatherCode >= 1 && weatherCode <= 3) {
+                        bgImage = `url(img/${prefix}nubes.webp) center/cover, ${horizontalOverlay}`;
+                        weatherDescText = isDay ? '⛅ Parcialmente nublado' : '☁️ Nublado' + suffix;
+                    } else if (weatherCode >= 45 && weatherCode <= 48) {
+                        bgImage = `url(img/${prefix}niebla.webp) center/cover, ${horizontalOverlay}`;
+                        weatherDescText = '🌫️ Niebla' + suffix;
+                    } else if (weatherCode >= 51 && weatherCode <= 67) {
+                        bgImage = `url(img/${prefix}lluvia.webp) center/cover, ${horizontalOverlay}`;
+                        weatherDescText = '🌧️ Lluvia' + suffix;
+                    } else if (weatherCode >= 71 && weatherCode <= 77) {
+                        bgImage = `url(img/${prefix}nieve.webp) center/cover, ${horizontalOverlay}`;
+                        weatherDescText = '❄️ Nieve' + suffix;
+                    } else if (weatherCode >= 80 && weatherCode <= 82) {
+                        bgImage = `url(img/${prefix}lluvia.webp) center/cover, ${horizontalOverlay}`;
+                        weatherDescText = '🌧️ Chubascos' + suffix;
+                    } else if (weatherCode >= 95) {
+                        bgImage = `url(img/${prefix}tormenta.webp) center/cover, ${horizontalOverlay}`;
+                        weatherDescText = '⛈️ Tormenta' + suffix;
+                    } else {
+                        bgImage = `url(img/${prefix}nubes.webp) center/cover, ${horizontalOverlay}`;
+                        weatherDescText = '⛅ Nublado' + suffix;
+                    }
+                    
+                    widget.style.background = bgImage;
+                    if (descEl) descEl.textContent = weatherDescText;
+                } catch (e) {
+                    if (locationEl) locationEl.textContent = "Error";
+                    if (tempEl) tempEl.textContent = "--°C";
+                    if (descEl) descEl.textContent = "🌤️ Despejado";
+                }
+            }
+
+            async function searchLocations(query) {
+                if (!query || query.length < 3) {
+                    autocomplete.style.display = 'none';
+                    return;
+                }
+                try {
+                    const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)},+España&countrycodes=es&limit=8`);
+                    const data = await response.json();
+                    
+                    if (data && data.length > 0) {
+                        autocomplete.innerHTML = '';
+                        data.forEach(place => {
+                            const div = document.createElement('div');
+                            div.style.cssText = 'padding:0.5rem;cursor:pointer;color:white;font-size:0.85rem;';
+                            div.textContent = place.display_name.split(',').slice(0, 3).join(', ');
+                            div.addEventListener('click', () => {
+                                const coords = { lat: parseFloat(place.lat), lon: parseFloat(place.lon), name: place.display_name.split(',')[0] };
+                                localStorage.setItem(`weather-location-${index}`, JSON.stringify(coords));
+                                locationInput.value = coords.name;
+                                autocomplete.style.display = 'none';
+                                weatherInputWrapper.style.display = 'none';
+                                weatherContent.style.display = 'flex';
+                                fetchWeatherData(coords.lat, coords.lon, coords.name);
+                            });
+                            autocomplete.appendChild(div);
+                        });
+                        autocomplete.style.display = 'block';
+                    } else {
+                        autocomplete.style.display = 'none';
+                    }
+                } catch (e) {
+                    autocomplete.style.display = 'none';
+                }
+            }
+
+            let debounceTimer;
+            locationInput.addEventListener('input', (e) => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    searchLocations(e.target.value);
+                }, 300);
+            });
+
+            locationInput.addEventListener('blur', () => {
+                setTimeout(() => autocomplete.style.display = 'none', 200);
+            });
+
+            if (savedCoords) {
+                locationInput.value = savedCoords.name;
+                weatherInputWrapper.style.display = 'none';
+                weatherContent.style.display = 'flex';
+                fetchWeatherData(savedCoords.lat, savedCoords.lon, savedCoords.name);
+            } else {
+                weatherInputWrapper.style.display = 'flex';
+                weatherContent.style.display = 'none';
+            }
+        }
+
+        function initRadioWidget(widget, widgetId, index) {
+            const stations = [
+                { name: 'Los40', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40.mp3', logo: 'https://www.google.com/s2/favicons?domain=los40.com&sz=128' },
+                { name: 'FIP Radio', url: 'https://icecast.radiofrance.fr/fip-midfi.mp3', logo: 'https://www.google.com/s2/favicons?domain=radiofrance.fr&sz=128' },
+                { name: 'Radio Paradise', url: 'https://stream.radioparadise.com/aac-320', logo: 'https://www.google.com/s2/favicons?domain=radioparadise.com&sz=128' },
+                { name: 'KEXP Seattle', url: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3', logo: 'https://www.google.com/s2/favicons?domain=kexp.org&sz=128' },
+                { name: 'Radio Swiss Jazz', url: 'https://stream.srg-ssr.ch/m/rsj/mp3_128', logo: 'https://www.google.com/s2/favicons?domain=swissinfo.ch&sz=128' }
+            ];
+
+            let curStationIdx = parseInt(localStorage.getItem(`radio-station-${index}`)) || 0;
+            let savedVolume = parseFloat(localStorage.getItem(`radio-volume-${index}`)) || 0.5;
+            let isPlaying = false;
+
+            const audioPlayer = widget.querySelector('audio');
+            const playBtn = widget.querySelector('.ctrl-btn');
+            const stationNameDisplay = widget.querySelector('.radio-title');
+            const radioLogo = widget.querySelector('.radio-icon-img');
+            const prevBtn = widget.querySelector('.zapping-btn');
+            const allZappingBtns = widget.querySelectorAll('.zapping-btn');
+            const nextBtn = allZappingBtns.length > 1 ? allZappingBtns[1] : null;
+            const volumeSlider = widget.querySelector('input[type="range"]');
+
+            function playStation() {
+                const s = stations[curStationIdx];
+                if (stationNameDisplay) stationNameDisplay.textContent = s.name;
+                if (radioLogo) radioLogo.src = s.logo;
+                if (audioPlayer) {
+                    audioPlayer.src = s.url;
+                    audioPlayer.volume = savedVolume;
+                    if (isPlaying) audioPlayer.play();
+                }
+                localStorage.setItem(`radio-station-${index}`, curStationIdx);
+            }
+
+            if (playBtn) {
+                playBtn.textContent = '▶';
+                playStation();
+                
+                playBtn.addEventListener('click', () => {
+                    if (isPlaying) { 
+                        audioPlayer.pause(); 
+                        playBtn.textContent = '▶'; 
+                    } else { 
+                        audioPlayer.play(); 
+                        playBtn.textContent = '⏸'; 
+                    }
+                    isPlaying = !isPlaying;
+                });
+            }
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => { 
+                    curStationIdx = (curStationIdx - 1 + stations.length) % stations.length; 
+                    playStation(); 
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => { 
+                    curStationIdx = (curStationIdx + 1) % stations.length; 
+                    playStation(); 
+                });
+            }
+
+            if (volumeSlider) {
+                volumeSlider.value = savedVolume;
+                if (audioPlayer) audioPlayer.volume = savedVolume;
+                volumeSlider.addEventListener('input', (e) => {
+                    savedVolume = e.target.value;
+                    if (audioPlayer) audioPlayer.volume = savedVolume;
+                    localStorage.setItem(`radio-volume-${index}`, savedVolume);
+                });
+            }
+        }
+
+        function showWidgetMenu(index, widgetType, btnElement) {
+            const existingMenu = document.querySelector('.widget-menu-dropdown');
+            if (existingMenu) existingMenu.remove();
+
+            const dropdown = document.createElement('div');
+            dropdown.className = 'card-menu-dropdown widget-menu-dropdown';
+            dropdown.innerHTML = `
+                <div class="card-menu-item" data-action="reconfigure">Reconfigurar</div>
+                <div class="card-menu-item" data-action="delete" style="color: #ff3b30;">Eliminar</div>
+            `;
+
+            const rect = btnElement.getBoundingClientRect();
+            dropdown.style.top = '2rem';
+            dropdown.style.right = '0';
+
+            btnElement.parentElement.appendChild(dropdown);
+
+            dropdown.querySelectorAll('.card-menu-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const action = item.dataset.action;
+                    if (action === 'delete') {
+                        deleteWidget(index);
+                    } else if (action === 'reconfigure') {
+                        openItemSelector(index, true);
+                    }
+                    dropdown.remove();
+                });
+            });
+
+            document.addEventListener('click', function closeDropdown(e) {
+                if (!dropdown.contains(e.target)) {
+                    dropdown.remove();
+                    document.removeEventListener('click', closeDropdown);
+                }
+            });
+        }
+
+        function deleteWidget(index) {
+            savedConfig[index] = null;
+            localStorage.setItem('landing-links', JSON.stringify(savedConfig));
+            renderHomeCards();
+        }
+
         window.deleteCard = function(index) {
             savedConfig[index] = null;
-            localStorage.setItem('launcherConfig', JSON.stringify(savedConfig));
+            localStorage.setItem('landing-links', JSON.stringify(savedConfig));
             renderHomeCards();
         };
-        
-        // Function to open link selector modal
-        function openLinkSelector(index) {
+
+        function openItemSelector(index, isReconfiguring = false) {
             const existingModal = document.getElementById('link-selector-modal');
             if (existingModal) existingModal.remove();
-            
+
             const modal = document.createElement('div');
             modal.id = 'link-selector-modal';
             modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:9999;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:2rem;';
-            
+
             const categories = [
                 "Portales y accesos",
                 "Gestion de recursos",
                 "Validación y desarrollo",
                 "Herramientas"
             ];
+
+            let widgetSectionHtml = `
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="color:#007aff;font-size:0.9rem;margin-bottom:0.5rem;text-transform:uppercase;">Widgets</h3>
+                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            `;
+
+            const widgetIcons = {
+                weather: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg>',
+                maps: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>',
+                radio: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M3.24 6.15C2.51 6.43 2 7.17 2 8v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8c0-1.11-.89-2-2-2H8.3l8.26-3.34L15.88 1 3.24 6.15zM7 20c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm12-8h-8v8H3V5H1v15h2v-3h18v3h2v-9c0-2.21-1.79-4-4-4z"/></svg>'
+            };
             
+            Object.entries(WIDGET_TYPES).forEach(([type, info]) => {
+                const canPlace = canPlaceWidget(index, info.width, info.height);
+                const disabledStyle = canPlace ? '' : 'opacity:0.4;cursor:not-allowed;';
+                const title = canPlace ? '' : 'title="No cabe en esta posición"';
+                widgetSectionHtml += `
+                    <div class="widget-option" data-index="${index}" data-widget-type="${type}" 
+                        style="display:flex;align-items:center;gap:0.5rem;padding:0.75rem 1rem;background:rgba(255,255,255,0.05);border-radius:0.5rem;cursor:pointer;transition:0.2s;${disabledStyle}" ${title}>
+                        <span style="color:var(--text-muted);">${widgetIcons[type] || ''}</span>
+                        <div style="display:flex;flex-direction:column;">
+                            <span style="color:white;font-size:0.9rem;">${info.name}</span>
+                            <span style="color:var(--text-muted);font-size:0.7rem;">${info.width}x${info.height}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            widgetSectionHtml += `</div></div>`;
+
             let modalContent = `
                 <div style="background:rgba(30,30,30,0.95);border-radius:1.5rem;padding:1.5rem;max-width:800px;width:100%;max-height:85vh;display:flex;flex-direction:column;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-                        <h2 style="color:white;margin:0;">Selecciona un enlace</h2>
+                        <h2 style="color:white;margin:0;">${isReconfiguring ? 'Cambiar' : 'Selecciona'} elemento</h2>
                         <button id="close-selector" style="background:none;border:none;color:white;font-size:1.5rem;cursor:pointer;padding:0.5rem;">✕</button>
                     </div>
-                    <div style="flex:1;overflow-y:auto;column-count:3;column-gap:1rem;">
+                    <div style="flex:1;overflow-y:auto;">
+                        ${widgetSectionHtml}
+                        <h3 style="color:#007aff;font-size:0.9rem;margin:1rem 0 0.5rem;text-transform:uppercase;">Enlaces</h3>
+                        <div style="column-count:3;column-gap:1rem;">
             `;
-            
+
             categories.forEach(cat => {
                 const catLinks = allLinks.filter(l => l.category === cat);
                 if (catLinks.length > 0) {
                     modalContent += `<div style="break-inside:avoid;margin-bottom:1rem;">
-                        <h3 style="color:#007aff;font-size:0.9rem;margin-bottom:0.5rem;text-transform:uppercase;">${cat}</h3>`;
+                        <h4 style="color:#888;font-size:0.8rem;margin-bottom:0.5rem;">${cat}</h4>`;
                     catLinks.forEach(link => {
                         modalContent += `
                         <div class="link-option" data-index="${index}" data-link='${JSON.stringify(link).replace(/'/g, "&#39;")}' 
@@ -505,22 +919,43 @@ if (type === 'vehicle') {
                     modalContent += '</div>';
                 }
             });
-            
+
             modalContent += `
+                        </div>
                     </div>
                 </div>
             `;
-            
+
             modal.innerHTML = modalContent;
             document.body.appendChild(modal);
-            
+
             document.getElementById('close-selector').addEventListener('click', () => modal.remove());
             modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
-            
+
+            document.querySelectorAll('.widget-option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    const widgetType = opt.dataset.widgetType;
+                    const wInfo = WIDGET_TYPES[widgetType];
+                    if (!canPlaceWidget(index, wInfo.width, wInfo.height)) {
+                        alert('El widget no cabe en esta posición');
+                        return;
+                    }
+                    savedConfig[index] = { type: 'widget', widgetType: widgetType };
+                    localStorage.setItem('landing-links', JSON.stringify(savedConfig));
+                    modal.remove();
+                    renderHomeCards();
+                });
+            });
+
             document.querySelectorAll('.link-option').forEach(opt => {
                 opt.addEventListener('click', () => {
+                    const coveredCells = getCoveredCells();
+                    if (coveredCells.has(index)) {
+                        alert('Esta celda está cubierta por un widget');
+                        return;
+                    }
                     const linkData = JSON.parse(opt.dataset.link);
-                    savedConfig[index] = linkData;
+                    savedConfig[index] = { type: 'link', ...linkData };
                     localStorage.setItem('landing-links', JSON.stringify(savedConfig));
                     localStorage.setItem('landing-configured', 'true');
                     modal.remove();
@@ -528,205 +963,51 @@ if (type === 'vehicle') {
                 });
             });
         }
-        
-        // Render all cards
+
+        function getCoveredCells(exceptIndex = -1) {
+            const covered = new Set();
+            for (let i = 0; i < TOTAL_CELLS; i++) {
+                if (i === exceptIndex) continue;
+                if (savedConfig[i] && savedConfig[i].type === 'widget') {
+                    const pos = getCellPosition(i);
+                    const wInfo = WIDGET_TYPES[savedConfig[i].widgetType];
+                    for (let r = 0; r < wInfo.height; r++) {
+                        for (let c = 0; c < wInfo.width; c++) {
+                            const cellIndex = (pos.row - 1 + r) * GRID_COLS + (pos.col - 1 + c);
+                            covered.add(cellIndex);
+                        }
+                    }
+                }
+            }
+            return covered;
+        }
+
         function renderHomeCards() {
             if (!cardsGrid) return;
             cardsGrid.innerHTML = '';
-            
-            // Create Google Maps card (always at bottom left, same size as radio)
-            const mapsCard = document.createElement('a');
-            mapsCard.href = 'https://maps.google.com';
-            mapsCard.target = '_blank';
-            mapsCard.className = 'card card-large';
-            mapsCard.style.gridColumn = '1 / 3';
-            mapsCard.style.gridRow = '4';
-            mapsCard.style.background = 'linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.7)), url(img/mapa.webp) center/cover';
-            mapsCard.innerHTML = `
-                <div class="card-main-content">
-                    <img src="https://www.google.com/s2/favicons?domain=maps.google.com&sz=128" alt="Google Maps" class="card-icon-img" style="width: 5rem; height: 5rem;">
-                    <div class="card-text-content">
-                        <div class="card-title" style="font-size: 1.5rem;">Google Maps</div>
-                        <div class="card-desc">Navegación</div>
-                    </div>
-                </div>
-            `;
-            
-            // Radio card positioning (bottom right)
-            if (radio) {
-                radio.style.gridColumn = '3 / 5';
-                radio.style.gridRow = '4';
-            }
-            
-            // Weather positioning (top right)
-            if (weather) {
-                weather.style.gridColumn = '3 / 5';
-                weather.style.gridRow = '1';
-            }
-            
-            // Render 8 configurable cards with explicit grid positions
-            // Layout: 4 columns
-            // Row 1: [0:col1] [1:col2] [weather:col3-4]
-            // Row 2: [2:col1] [3:col2] [4:col3] [5:col4]
-            // Row 3: [6:col1] [7:col2] [8:col3] [9:col4]
-            // Row 4: maps, radio
-            const positions = [
-                { col: '1', row: '1' },       // 0: small
-                { col: '2', row: '1' },       // 1: small
-                { col: '1', row: '2' },       // 2: small
-                { col: '2', row: '2' },       // 3: small
-                { col: '3', row: '2' },       // 4: small
-                { col: '4', row: '2' },       // 5: small
-                { col: '1', row: '3' },       // 6: small
-                { col: '2', row: '3' },       // 7: small
-                { col: '3', row: '3' },       // 8: small
-                { col: '4', row: '3' },       // 9: small
-            ];
-            
-            // Render first 10 configurable cards
-            savedConfig.slice(0, 10).forEach((link, i) => {
-                let card;
-                if (link) {
-                    card = createFilledCard(link, i);
-                } else {
-                    card = createEmptyCard(i);
-                }
+
+            for (let i = 0; i < TOTAL_CELLS; i++) {
+                const item = savedConfig[i];
                 
-                card.style.gridColumn = positions[i].col;
-                card.style.gridRow = positions[i].row;
-                cardsGrid.appendChild(card);
-            });
-            
-            if (weather) cardsGrid.appendChild(weather);
-            cardsGrid.appendChild(mapsCard);
-            if (radio) cardsGrid.appendChild(radio);
+                if (item && item.type === 'widget') {
+                    const widgetCard = createWidgetCard(item.widgetType, i);
+                    if (widgetCard) cardsGrid.appendChild(widgetCard);
+                } else {
+                    const coveredCells = getCoveredCells();
+                    if (coveredCells.has(i)) continue;
+
+                    if (item && item.type === 'link') {
+                        const card = createFilledCard(item, i);
+                        cardsGrid.appendChild(card);
+                    } else {
+                        const card = createEmptyCard(i);
+                        cardsGrid.appendChild(card);
+                    }
+                }
+            }
         }
-        
+
         renderHomeCards();
-
-        // Weather
-        const weatherClock = document.getElementById('weather-clock');
-        const weatherTemp = document.getElementById('weather-temp');
-        const weatherDesc = document.getElementById('weather-desc');
-        const weatherLocation = document.getElementById('weather-location');
-        function updateWeatherClock() {
-            const now = new Date();
-            if (weatherClock) weatherClock.textContent = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
-        }
-        setInterval(updateWeatherClock, 1000);
-        updateWeatherClock();
-
-        async function fetchWeather(lat, lon) {
-            try {
-                const geoResp = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=es`);
-                const geoData = await geoResp.json();
-                if (weatherLocation) weatherLocation.textContent = geoData.city || geoData.locality || "Ubicación actual";
-                const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
-                const data = await response.json();
-                if (weatherTemp) weatherTemp.textContent = `${Math.round(data.current_weather.temperature)}°C`;
-                
-                const weatherCode = data.current_weather.weathercode;
-                const isDay = data.current_weather.is_day === 1;
-                const weatherCard = document.getElementById('template-weather');
-                
-                // Map weather codes to backgrounds and descriptions
-                let bgImage = '';
-                let weatherDescText = '';
-                
-                const prefix = isDay ? '' : 'noche_';
-                const suffix = isDay ? '' : ' (noche)';
-                const horizontalOverlay = 'linear-gradient(to right, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.3) 100%)';
-                
-                if (weatherCode === 0) {
-                    bgImage = `url(img/${prefix}sol.webp) center/cover, ${horizontalOverlay}`;
-                    weatherDescText = isDay ? '☀️ Despejado' : '🌙 Despejado' + suffix;
-                } else if (weatherCode >= 1 && weatherCode <= 3) {
-                    bgImage = `url(img/${prefix}nubes.webp) center/cover, ${horizontalOverlay}`;
-                    weatherDescText = isDay ? '⛅ Parcialmente nublado' : '☁️ Nublado' + suffix;
-                } else if (weatherCode >= 45 && weatherCode <= 48) {
-                    bgImage = `url(img/${prefix}niebla.webp) center/cover, ${horizontalOverlay}`;
-                    weatherDescText = '🌫️ Niebla' + suffix;
-                } else if (weatherCode >= 51 && weatherCode <= 67) {
-                    bgImage = `url(img/${prefix}lluvia.webp) center/cover, ${horizontalOverlay}`;
-                    weatherDescText = '🌧️ Lluvia' + suffix;
-                } else if (weatherCode >= 71 && weatherCode <= 77) {
-                    bgImage = `url(img/${prefix}nieve.webp) center/cover, ${horizontalOverlay}`;
-                    weatherDescText = '❄️ Nieve' + suffix;
-                } else if (weatherCode >= 80 && weatherCode <= 82) {
-                    bgImage = `url(img/${prefix}lluvia.webp) center/cover, ${horizontalOverlay}`;
-                    weatherDescText = '🌧️ Chubascos' + suffix;
-                } else if (weatherCode >= 95) {
-                    bgImage = `url(img/${prefix}tormenta.webp) center/cover, ${horizontalOverlay}`;
-                    weatherDescText = '⛈️ Tormenta' + suffix;
-                } else {
-                    bgImage = `url(img/${prefix}nubes.webp) center/cover, ${horizontalOverlay}`;
-                    weatherDescText = '⛅ Nublado' + suffix;
-                }
-                
-                if (weatherCard) weatherCard.style.background = bgImage;
-                if (weatherDesc) weatherDesc.textContent = weatherDescText;
-            } catch (e) {
-                if (weatherLocation) weatherLocation.textContent = "Barcelona";
-                if (weatherTemp) weatherTemp.textContent = "12°C";
-                if (weatherDesc) weatherDesc.textContent = "🌤️ Despejado";
-            }
-        }
-        fetchWeather(41.3888, 2.1590);
-
-        // Radio
-        const audioPlayer = document.getElementById('web-radio-player');
-        const playBtn = document.getElementById('radio-play-btn');
-        const stationNameDisplay = document.getElementById('radio-station-name');
-        const radioLogo = document.getElementById('radio-logo');
-        const stations = [
-            { name: 'Los40', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40.mp3', logo: 'https://www.google.com/s2/favicons?domain=los40.com&sz=128' },
-            { name: 'FIP Radio', url: 'https://icecast.radiofrance.fr/fip-midfi.mp3', logo: 'https://www.google.com/s2/favicons?domain=radiofrance.fr&sz=128' },
-            { name: 'Radio Paradise', url: 'https://stream.radioparadise.com/aac-320', logo: 'https://www.google.com/s2/favicons?domain=radioparadise.com&sz=128' },
-            { name: 'KEXP Seattle', url: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3', logo: 'https://www.google.com/s2/favicons?domain=kexp.org&sz=128' },
-            { name: 'Radio Swiss Jazz', url: 'https://stream.srg-ssr.ch/m/rsj/mp3_128', logo: 'https://www.google.com/s2/favicons?domain=swissinfo.ch&sz=128' }
-        ];
-        
-        // Load saved station and volume
-        let curStationIdx = parseInt(localStorage.getItem('radio-station')) || 0;
-        let savedVolume = parseFloat(localStorage.getItem('radio-volume')) || 0.5;
-        let isPlaying = false;
-        
-        function playStation() {
-            const s = stations[curStationIdx];
-            if (stationNameDisplay) stationNameDisplay.textContent = s.name;
-            if (radioLogo) radioLogo.src = s.logo;
-            if (audioPlayer) {
-                audioPlayer.src = s.url;
-                audioPlayer.volume = savedVolume;
-                if (isPlaying) audioPlayer.play();
-            }
-            localStorage.setItem('radio-station', curStationIdx);
-        }
-        
-        if (playBtn) {
-            playBtn.textContent = '▶';
-            playStation();
-            
-            playBtn.addEventListener('click', () => {
-                if (isPlaying) { audioPlayer.pause(); playBtn.textContent = '▶'; }
-                else { audioPlayer.play(); playBtn.textContent = '⏸'; }
-                isPlaying = !isPlaying;
-            });
-            document.getElementById('radio-prev-btn').addEventListener('click', () => { curStationIdx = (curStationIdx - 1 + stations.length) % stations.length; playStation(); });
-            document.getElementById('radio-next-btn').addEventListener('click', () => { curStationIdx = (curStationIdx + 1) % stations.length; playStation(); });
-            
-            // Volume control
-            const volumeSlider = document.getElementById('radio-volume');
-            if (volumeSlider) {
-                volumeSlider.value = savedVolume;
-                audioPlayer.volume = savedVolume;
-                volumeSlider.addEventListener('input', (e) => {
-                    savedVolume = e.target.value;
-                    audioPlayer.volume = savedVolume;
-                    localStorage.setItem('radio-volume', savedVolume);
-                });
-            }
-        }
     } else if (currentView === 'navigator') {
         const navigatorContent = document.getElementById('navigator-content');
         const searchInput = document.getElementById('search-navigator');

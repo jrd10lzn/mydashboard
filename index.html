@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Launcher - Inicio</title>
+    <title>My Dashboard - Inicio</title>
     <link rel="stylesheet" href="style.css">
     <script>
         // Verificar sesión antes de cargar la página
@@ -79,25 +79,52 @@
             <!-- Dynamically populated by script.js -->
         </div>
 
-        <!-- Templates (Used for dynamic insertion) -->
-        <div id="card-templates" style="display: none;">
-            <!-- Weather Card Template -->
-            <div class="card card-medium weather-card" id="template-weather">
-                <div class="weather-time" id="weather-clock">--:--</div>
-                <div class="weather-info">
-                    <div style="display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem;">
-                        <img id="weather-icon" src="" alt="Clima"
-                            style="display: none; width: 32px; height: 32px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));">
-                        <span class="weather-temp" id="weather-temp">--°C</span>
+        <!-- Widget Templates (Used for dynamic insertion) -->
+        <div id="widget-templates" style="display: none;">
+            <!-- Weather Widget Template (2x1) -->
+            <div class="widget widget-weather card card-medium weather-card" id="template-weather" data-widget-type="weather">
+                <div class="widget-menu-btn">
+                    <span>⋯</span>
+                </div>
+                <div class="weather-input-wrapper" style="position:relative;width:80%;">
+                    <input type="text" class="weather-location-input" placeholder="Buscar..." 
+                        style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.2);border-radius:0.4rem;padding:0.4rem 0.6rem;color:white;font-size:0.8rem;width:100%;outline:none;margin:0;display:block;">
+                    <div class="weather-autocomplete" style="display:none;position:absolute;top:100%;left:0;width:100%;background:rgba(30,30,30,0.98);border-radius:0 0 0.4rem 0.4rem;max-height:150px;overflow-y:auto;z-index:1000;box-shadow:0 4px 20px rgba(0,0,0,0.5);"></div>
+                </div>
+                <div class="weather-content" style="display:none;width:100%;flex-direction:column;justify-content:space-between;height:100%;">
+                    <div class="weather-time">--:--</div>
+                    <div class="weather-info" style="margin-bottom:0.3rem;">
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem;">
+                            <img class="weather-icon" src="" alt="Clima"
+                                style="display: none; width: 32px; height: 32px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));">
+                            <span class="weather-temp">--°C</span>
+                        </div>
+                        <div class="weather-desc">Cargando...</div>
+                        <div class="weather-location">...</div>
                     </div>
-                    <div class="weather-desc" id="weather-desc">Cargando...</div>
-                    <div class="weather-location" id="weather-location">...</div>
                 </div>
             </div>
 
-            <!-- Radio Card Template -->
-            <div class="card card-large radio-card" id="template-radio"
+            <!-- Maps Widget Template (2x2) -->
+            <div class="widget widget-maps card card-large" id="template-maps" data-widget-type="maps">
+                <div class="widget-menu-btn">
+                    <span>⋯</span>
+                </div>
+                <div class="card-main-content">
+                    <img src="https://www.google.com/s2/favicons?domain=maps.google.com&sz=128" alt="Google Maps" class="card-icon-img" style="width: 5rem; height: 5rem;">
+                    <div class="card-text-content">
+                        <div class="card-title" style="font-size: 1.5rem;">Google Maps</div>
+                        <div class="card-desc">Navegación</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Radio Widget Template (2x2) -->
+            <div class="widget widget-radio card card-large" id="template-radio" data-widget-type="radio"
                 style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="widget-menu-btn">
+                    <span>⋯</span>
+                </div>
                 <div class="radio-header">
                     <span class="radio-badge">EN DIRECTO</span>
                 </div>
@@ -113,8 +140,8 @@
                 </div>
                 <div class="radio-controls">
                     <audio id="web-radio-player" preload="none"></audio>
-                    <button id="radio-play-btn" class="ctrl-btn" aria-label="Reproducir">▶️</button>
-<div class="volume-container">
+                    <button id="radio-play-btn" class="ctrl-btn" aria-label="Reproducir">▶</button>
+                    <div class="volume-container">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
                             <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
                         </svg>
@@ -127,6 +154,5 @@
 
     <script src="script.js"></script>
 </body>
-
 
 </html>
